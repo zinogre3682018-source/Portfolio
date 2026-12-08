@@ -14,14 +14,14 @@
     <canvas id="lucioles" aria-hidden="true"></canvas>
 
     <header class="hud">
-        <a class="crest" href="#camp"><b>BA</b><span>Bonneron Alexandre<small>Game artist</small></span></a>
+        <a class="crest" href="#camp"><b aria-hidden="true"><i>BA</i></b><span>Bonneron Alexandre<small>Game artist</small></span></a>
         <nav aria-label="Navigation principale">
             <a href="#camp">Camp</a>
             <a href="#projets">Projets</a>
             <a href="#carnet">Carnet</a>
             <a href="#contact">Contact</a>
         </nav>
-        <button type="button" class="sound" aria-pressed="false">Son : off</button>
+        <button type="button" class="sound" aria-pressed="true">Son : on</button>
     </header>
 
     <main>
@@ -88,7 +88,9 @@
                 <h3>Outbreak</h3>
                 <p class="meta">Jeu de société · Art 2D &amp; 3D · Projet étudiant en équipe · 1re année à l’ICAN · 2025–2026</p>
                 <p>Dans une station spatiale contaminée, les survivants tentent de s’échapper tandis que le Némésis étend son emprise.</p>
-                <a class="action" href="documents/GOD.pdf" target="_blank" rel="noopener">Consulter le Game Overview Document (PDF) ↗</a>
+                <p><strong>Mon rôle :</strong> game design, direction artistique, réalisation artistique, concept art.</p>
+                <button type="button" class="action read" data-pages="24">Lire le Game Overview Document</button>
+                <a class="action" href="documents/GOD.pdf" download>Télécharger le PDF (3 Mo)</a>
             </article>
         </section>
 
@@ -115,7 +117,11 @@
     <dialog class="viewer" aria-label="Image en grand">
         <button type="button" class="close">Fermer ✕</button>
         <img alt="">
-        <p></p>
+        <div class="turn">
+            <button type="button" class="prev">‹ Précédent</button>
+            <p></p>
+            <button type="button" class="next">Suivant ›</button>
+        </div>
     </dialog>
 </body>
 </html>

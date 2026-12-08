@@ -165,29 +165,78 @@ function paint() {
 }
 paint();
 
-/* ---------- Son ---------- */
-let audio, soundOn = false;
-function beep(frequency, volume = 0.04) {
-    if (!soundOn) return;
-    audio ??= new AudioContext();
+/* ---------- Sons (fabriqués par le navigateur, aucun fichier) ---------- */
+let audio;
+let soundOn = true;
+try { soundOn = localStorage.getItem("son") !== "off"; } catch {}
+
+// Une note : fréquence, durée, volume, retard, forme d'onde, fréquence d'arrivée
+function note(freq, length, volume, delay = 0, type = "sine", to = freq) {
+    const start = audio.currentTime + delay;
     const o = audio.createOscillator(), g = audio.createGain();
-    o.type = "triangle";
-    o.frequency.value = frequency;
-    g.gain.setValueAtTime(volume, audio.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.14);
+    o.type = type;
+    o.frequency.setValueAtTime(freq, start);
+    o.frequency.exponentialRampToValueAtTime(to, start + length);
+    g.gain.setValueAtTime(volume, start);
+    g.gain.exponentialRampToValueAtTime(0.001, start + length);
     o.connect(g).connect(audio.destination);
-    o.start();
-    o.stop(audio.currentTime + 0.14);
+    o.start(start);
+    o.stop(start + length);
 }
-$(".sound").addEventListener("click", ({ currentTarget }) => {
+// Souffle filtré : pour le froissement d'une page
+function rustle(length, volume) {
+    const buffer = audio.createBuffer(1, audio.sampleRate * length, audio.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((Math.PI * i) / data.length);
+    const source = audio.createBufferSource(), filter = audio.createBiquadFilter(), g = audio.createGain();
+    source.buffer = buffer;
+    filter.type = "bandpass";
+    filter.frequency.value = 2500;
+    g.gain.value = volume;
+    source.connect(filter).connect(g).connect(audio.destination);
+    source.start();
+}
+const sounds = {
+    hover: () => note(900, 0.05, 0.025),
+    click: () => { note(210, 0.12, 0.18, 0, "triangle", 90); note(1200, 0.05, 0.03); },
+    travel: () => { rustle(0.35, 0.12); [392, 523, 659].forEach((f, i) => note(f, 0.35, 0.07, i * 0.07, "triangle")); },
+    select: () => { note(523, 0.18, 0.09, 0, "triangle"); note(784, 0.3, 0.08, 0.08, "triangle"); },
+    page: () => rustle(0.22, 0.22),
+    open: () => note(260, 0.28, 0.1, 0, "triangle", 780),
+    close: () => note(600, 0.22, 0.1, 0, "triangle", 200),
+};
+function play(name) {
+    if (!soundOn) return;
+    // Les navigateurs n'autorisent le son qu'après un premier clic ou une touche.
+    if (!navigator.userActivation?.hasBeenActive && navigator.userActivation) return;
+    audio ??= new AudioContext();
+    audio.resume();
+    sounds[name]();
+}
+const soundButton = $(".sound");
+function showSound() {
+    soundButton.setAttribute("aria-pressed", soundOn);
+    soundButton.textContent = `Son : ${soundOn ? "on" : "off"}`;
+}
+showSound();
+soundButton.addEventListener("click", () => {
     soundOn = !soundOn;
-    currentTarget.setAttribute("aria-pressed", soundOn);
-    currentTarget.textContent = `Son : ${soundOn ? "on" : "off"}`;
-    beep(660);
+    try { localStorage.setItem("son", soundOn ? "on" : "off"); } catch {}
+    showSound();
+    play("select");
 });
+function soundFor(el) {
+    if (el.matches(".sound")) return null;
+    if (el.matches(".hud a, .board a")) return "travel";
+    if (el.matches(".entry")) return "select";
+    if (el.matches(".thumbs button, .turn button")) return "page";
+    if (el.matches(".stage, .read")) return "open";
+    if (el.matches(".close")) return "close";
+    return "click";
+}
 $$("a, button").forEach((el) => {
-    el.addEventListener("pointerenter", () => beep(440, 0.02));
-    el.addEventListener("click", () => beep(700));
+    el.addEventListener("pointerenter", () => play("hover"));
+    el.addEventListener("click", () => { const name = soundFor(el); if (name) play(name); });
 });
 
 /* ---------- Navigation entre les lieux ---------- */
@@ -231,7 +280,22 @@ $$(".filters button").forEach((button) => {
     });
 });
 
+/* ---------- Image en grand et lecteur du document ---------- */
 const viewer = $(".viewer");
+let pages = 0, page = 1;
+function showViewer(src, alt, label = alt) {
+    $("img", viewer).src = src;
+    $("img", viewer).alt = alt;
+    $("p", viewer).textContent = label;
+    if (!viewer.open) viewer.showModal();
+}
+function showPage(number) {
+    page = Math.min(pages, Math.max(1, number));
+    const src = `documents/god/p-${String(page).padStart(2, "0")}.jpg`;
+    showViewer(src, `Game Overview Document, page ${page}`, `Page ${page} / ${pages}`);
+    $(".prev", viewer).disabled = page === 1;
+    $(".next", viewer).disabled = page === pages;
+}
 $$(".sheet").forEach((sheet) => {
     const stage = $(".stage img", sheet);
     const thumbs = $$(".thumbs button", sheet);
@@ -245,13 +309,24 @@ $$(".sheet").forEach((sheet) => {
         });
     });
     $(".stage", sheet).addEventListener("click", () => {
-        $("img", viewer).src = stage.getAttribute("src");
-        $("img", viewer).alt = stage.alt;
-        $("p", viewer).textContent = stage.alt;
-        viewer.showModal();
+        pages = 0;
+        $(".prev", viewer).hidden = $(".next", viewer).hidden = true;
+        showViewer(stage.getAttribute("src"), stage.alt);
     });
 });
+$(".read").addEventListener("click", (event) => {
+    pages = Number(event.currentTarget.dataset.pages);
+    $(".prev", viewer).hidden = $(".next", viewer).hidden = false;
+    showPage(1);
+});
+$(".prev", viewer).addEventListener("click", () => showPage(page - 1));
+$(".next", viewer).addEventListener("click", () => showPage(page + 1));
+viewer.addEventListener("keydown", (event) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (pages && step) { showPage(page + step); play("page"); }
+});
 $(".close", viewer).addEventListener("click", () => viewer.close());
+viewer.addEventListener("cancel", () => play("close"));
 
 /* ---------- Clavier ---------- */
 addEventListener("keydown", (event) => {
@@ -267,7 +342,7 @@ addEventListener("keydown", (event) => {
         event.preventDefault();
         const now = items.indexOf(document.activeElement);
         items[now < 0 ? 0 : (now + step + items.length) % items.length].focus();
-        beep(440, 0.02);
+        play("hover");
     }
 });
 
