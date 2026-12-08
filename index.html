@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1410">
+    <meta name="description" content="Portfolio de Bonneron Alexandre, futur game artist spécialisé en personnages et environnements.">
+    <title>Bonneron Alexandre | Game Artist</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <div id="decor" aria-hidden="true"></div>
+    <canvas id="lucioles" aria-hidden="true"></canvas>
+
+    <header class="hud">
+        <a class="crest" href="#camp"><b>BA</b><span>Bonneron Alexandre<small>Game artist</small></span></a>
+        <nav aria-label="Navigation principale">
+            <a href="#camp">Camp</a>
+            <a href="#projets">Projets</a>
+            <a href="#carnet">Carnet</a>
+            <a href="#contact">Contact</a>
+        </nav>
+        <button type="button" class="sound" aria-pressed="false">Son : off</button>
+    </header>
+
+    <main>
+        <section class="screen camp" id="camp" aria-labelledby="titre">
+            <div class="title">
+                <p>Portfolio · Bonneron Alexandre</p>
+                <h1 id="titre">Game Artist</h1>
+                <p>Characters &amp; Environments</p>
+            </div>
+            <div class="board panel">
+                <h2>Tableau d’expédition</h2>
+                <a href="#projets" data-hint="Props, créatures et plateau de jeu.">Explorer les projets</a>
+                <a href="#carnet" data-hint="Qui je suis et ce que je veux créer.">Le carnet de l’artiste</a>
+                <a href="#contact" data-hint="La prochaine expédition commence ici.">Prendre contact</a>
+                <p class="hint" aria-live="polite">Choisis une destination.</p>
+            </div>
+        </section>
+
+        <section class="screen journal" id="projets" aria-labelledby="work-title">
+            <aside class="panel list">
+                <h2 id="work-title">Journal des projets</h2>
+                <div class="filters" role="group" aria-label="Filtrer les projets">
+                    <button type="button" data-filter="all" aria-pressed="true">Tout</button>
+                    <button type="button" data-filter="character" aria-pressed="false">Characters</button>
+                    <button type="button" data-filter="environment" aria-pressed="false">Environments</button>
+                    <button type="button" data-filter="prop" aria-pressed="false">Props</button>
+                </div>
+                <button type="button" class="entry" data-project="gramophone" data-category="prop">
+                    <img src="images/Gramophone (5).jpg" alt=""><span>Gramophone<small>Prop 3D</small></span>
+                </button>
+                <button type="button" class="entry" data-project="outbreak" data-category="character environment prop">
+                    <img src="images/back cards neme v.png" alt=""><span>Outbreak<small>Jeu de société</small></span>
+                </button>
+                <button type="button" class="entry locked" data-category="character" disabled><i>?</i><span>Personnage 02<small>À découvrir</small></span></button>
+                <button type="button" class="entry locked" data-category="environment" disabled><i>?</i><span>Environnement 02<small>À découvrir</small></span></button>
+            </aside>
+
+            <article class="panel sheet" id="gramophone">
+                <button type="button" class="stage" aria-label="Agrandir l’image"><img src="images/Gramophone (5).jpg" alt="Gramophone 3D texturé, vu de trois quarts"></button>
+                <div class="thumbs">
+                    <button type="button"><img src="images/Gramophone (5).jpg" alt="Gramophone 3D texturé, vu de trois quarts"></button>
+                    <button type="button"><img src="images/Gramophone (2).jpg" alt="Gramophone vu de face"></button>
+                    <button type="button"><img src="images/Gramophone (3).jpg" alt="Gramophone vu de côté"></button>
+                    <button type="button"><img src="images/Gramophone (4).jpg" alt="Gramophone vu de dos"></button>
+                    <button type="button"><img src="images/Gramophone (1).jpg" alt="Gramophone vu du côté opposé"></button>
+                </div>
+                <h3>Gramophone</h3>
+                <p class="meta">Prop 3D · Modélisation &amp; textures</p>
+            </article>
+
+            <article class="panel sheet" id="outbreak" hidden>
+                <button type="button" class="stage" aria-label="Agrandir l’image"><img src="images/back cards neme v.png" alt="Illustration du personnage Nemesis dans Outbreak"></button>
+                <div class="thumbs">
+                    <button type="button"><img src="images/back cards neme v.png" alt="Illustration du personnage Nemesis dans Outbreak"></button>
+                    <button type="button"><img src="images/healer bandage.png" alt="Personnage soigneur"></button>
+                    <button type="button"><img src="images/nemesis.png" alt="Némésis"></button>
+                    <button type="button"><img src="images/mini neme.png" alt="Mini-Némésis"></button>
+                    <button type="button"><img src="images/salle joueur.png" alt="Tuile de salle pour les survivants"></button>
+                    <button type="button"><img src="images/salle conta.png" alt="Tuile de salle contaminée"></button>
+                    <button type="button"><img src="images/salle neme.png" alt="Tuile de salle du Némésis"></button>
+                    <button type="button"><img src="images/outbreak_jeton.png" alt="Modélisation 3D d’un jeton, vue lisse"></button>
+                    <button type="button"><img src="images/outbreak_jeton_wireframe.png" alt="Maillage du jeton 3D"></button>
+                </div>
+                <h3>Outbreak</h3>
+                <p class="meta">Jeu de société · Art 2D &amp; 3D · Projet étudiant en équipe · 1re année à l’ICAN · 2025–2026</p>
+                <p>Dans une station spatiale contaminée, les survivants tentent de s’échapper tandis que le Némésis étend son emprise.</p>
+                <a class="action" href="documents/GOD.pdf" target="_blank" rel="noopener">Consulter le Game Overview Document (PDF) ↗</a>
+            </article>
+        </section>
+
+        <section class="screen text" id="carnet" aria-labelledby="about-title">
+            <div class="panel">
+                <h2 id="about-title">Créer des mondes.<br>Leur donner vie.</h2>
+                <p>Moi, c’est Alexandre. Mon objectif est de devenir game artist : créer des personnages et des environnements qui donnent envie de découvrir leur histoire.</p>
+                <p>Ce portfolio accueillera mes projets, mes recherches et les étapes de leur création.</p>
+                <ul><li>Character art</li><li>Environment art</li><li>Game art</li></ul>
+            </div>
+        </section>
+
+        <section class="screen text" id="contact" aria-labelledby="contact-title">
+            <div class="panel">
+                <h2 id="contact-title">Let’s create something.</h2>
+                <p>Mes liens de contact seront ajoutés prochainement.</p>
+                <a class="action" href="#camp">Retour au camp</a>
+            </div>
+        </section>
+    </main>
+
+    <p class="keys">← → changer de lieu · ↑ ↓ choisir · Entrée valider · Échap retour au camp</p>
+
+    <dialog class="viewer" aria-label="Image en grand">
+        <button type="button" class="close">Fermer ✕</button>
+        <img alt="">
+        <p></p>
+    </dialog>
+</body>
+</html>
